@@ -175,7 +175,7 @@ const routeChecks: RouteCheck[] = [
   },
   {
     path: "archive/index.html",
-    includes: ["category-summary", "Browse all categories", "archive-feed", "Moon (2009)", "Super Size Me (2004)", "Mystery Feature"],
+    includes: ["category-summary", "Browse all categories", "archive-feed", "Moon (2009)", "Super Size Me (2004)", "Mystery Feature", "A Second Trip to Lantern Bay (2026)"],
   },
   {
     path: "categories/index.html",
@@ -201,6 +201,25 @@ const routeChecks: RouteCheck[] = [
     excludes: ["Link roundup", "Moon (2009)", "Super Size Me (2004)", "Mystery Feature"],
   },
   {
+    path: "categories/games/index.html",
+    includes: ["game-card-grid", "A Second Trip to Lantern Bay (2026)", "The Surprisingly Long Walk", 'href="/categories/games/page/2/"', "Older", 'href="/categories/games/feed.xml"'],
+    excludes: ["A Couch Co-op Favorite", "12.5 hours", "ferry.jpg", "movie-card-grid", "Link roundup"],
+  },
+  {
+    path: "categories/games/page/2/index.html",
+    includes: ["game-card-grid", "A Couch Co-op Favorite", "media/couch.jpg", 'href="/categories/games/"', "Newer"],
+    excludes: ["Lantern Bay", "The Surprisingly Long Walk", "Older →", "Link roundup"],
+  },
+  {
+    path: "2026/07/12/game-complete/index.html",
+    includes: ["page-content--single", "12.5 hours", "lantern.jpg", "ferry.jpg"],
+  },
+  {
+    path: "categories/gaming/index.html",
+    includes: ["post-list", "A Second Trip to Lantern Bay (2026)"],
+    excludes: ["game-card-grid"],
+  },
+  {
     path: "categories/movies/index.html",
     includes: ["movie-library", "movie-card-grid", "Moon", "Super Size Me", "Flickchart rank #42", "Flickchart rank #173", "Poster unavailable", "Older"],
     excludes: ["Mystery Feature", "Year unavailable"],
@@ -224,7 +243,7 @@ const routeChecks: RouteCheck[] = [
   },
   {
     path: "css/styles.css",
-    includes: [".post-card-grid", ".category-directory", ".movie-card-grid", ".movie-card__poster"],
+    includes: [".post-card-grid", ".category-directory", ".movie-card-grid", ".movie-card__poster", ".game-card-grid", ".game-card__art"],
   },
 ];
 
@@ -264,6 +283,34 @@ const movieCardChecks: MovieCardCheck[] = [
     excludes: ["Flickchart rank #", "movie-review-link--letterboxd", "movie-review-link--flickchart"],
   },
 ];
+
+function assertCollectionLists(publicDir: string): void {
+  const regular = ["06/titled-fixture-post", "05/short-note", "04/image-first-post", "03/media-only-post", "02/older-fixture-post"];
+  const games = ["12/game-complete", "11/game-missing-art", "10/game-console"];
+  for (const [route, entries] of [["", regular], ["posts", regular], ["categories/games", games]] as const) {
+    // The fixture paginates by two. Verify membership and order before and after each page break.
+    const pageCount = Math.ceil(entries.length / 2);
+    for (let page = 1; page <= pageCount; page++) {
+      const path = join(publicDir, route, page === 1 ? "" : `page/${page}`, "index.html");
+      const output = readFileSync(path, "utf8");
+      // Titled section entries also have a second, "u-url p-name" heading link.
+      const links = Array.from(output.matchAll(/<a class="u-url(?: post-card__link)?" href="([^"]+)"/g), (match) => match[1]);
+      const expected = entries.slice((page - 1) * 2, page * 2).map((slug) => `https://example.test/2026/07/${slug}/`);
+      if (links.join() !== expected.join()) throw new Error(`${path}: expected ${expected}, found ${links}`);
+    }
+    if (existsSync(join(publicDir, route, "page", String(pageCount + 1), "index.html"))) {
+      throw new Error(`Unexpected extra page on /${route}`);
+    }
+  }
+  const html = readFileSync(join(publicDir, "categories/games/index.html"), "utf8");
+  const cards = html.match(/<li class="h-entry game-card">[\s\S]*?<\/li>/g) ?? [];
+  if (cards.length !== 2 || !cards[0].includes('src="https://example.test/media/lantern.jpg"') ||
+      !cards[0].includes('class="dt-published" datetime="2026-07-12T09:00:00-05:00"') ||
+      !cards[0].includes("Jul 12, 2026") || !cards[0].includes('alt=""') ||
+      cards[1].includes("<img") || !cards[1].includes("Artwork unavailable")) {
+    throw new Error("Games should render the first cover, publication date and missing-art fallback on the correct cards");
+  }
+}
 
 function movieCardMarkup(output: string, permalink: string): string {
   const cards = output.match(/<li class="h-entry movie-card">[\s\S]*?<\/li>/g) ?? [];
@@ -319,6 +366,7 @@ try {
     throw new Error(`Hugo reported a warning or error:\n${buildOutput}`);
   }
 
+  assertCollectionLists(publicDir);
   for (const check of routeChecks) {
     const outputPath = join(publicDir, check.path);
     if (!existsSync(outputPath)) {

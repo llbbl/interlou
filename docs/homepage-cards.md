@@ -1,6 +1,16 @@
 # Homepage cards
 
-The homepage renders regular blog posts as linked cards. This behavior is defined in `layouts/index.html`; single-post pages and specialized list pages continue to render full post content.
+The homepage renders regular blog posts as linked cards. The homepage and the standard posts list filter out `Links`, `Movies` and `Games` before pagination. They match the full category name regardless of case. An article tagged only `Gaming` stays on both lists.
+
+## Game reviews
+
+Give each game review the `Games` category. Micro.blog builds the collection at `/categories/games/` and Interlou displays it newest first. Once the first review is public, add a menu link to the category in Micro.blog if you want it in the main navigation.
+
+Each card links to the original review and shows its title, date and first image. A wide header image works best. A review without an image gets a placeholder. The full review keeps its photos, links and any playtime notes.
+
+Bookmarks tagged with both `Links` and `Games` stay out of the review grid. The RSS link points to Micro.blog's category feed, which includes every post with the `Games` tag. Reserve that tag for reviews to keep the feed and grid in sync.
+
+The filters in `layouts/home.html` and `layouts/section.html` affect the two HTML lists. The archive, other categories, individual permalinks and feed settings are unchanged.
 
 ## How preview text is selected
 

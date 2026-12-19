@@ -1,0 +1,54 @@
+{{ define "main" }}
+<section class="game-library" aria-labelledby="games-heading">
+  {{/* A bookmark can also carry the Games tag. Keep it in Links. */}}
+  {{ $reviews := slice }}
+  {{ range .Pages.ByDate.Reverse }}
+    {{ if not (in (apply .Params.categories "lower" ".") "links") }}
+      {{ $reviews = $reviews | append . }}
+    {{ end }}
+  {{ end }}
+  <header class="game-library__header">
+    <h1 id="games-heading">Games</h1>
+    {{ if $reviews }}
+      <p>Game reviews, newest first. <a href="{{ "categories/games/feed.xml" | relURL }}" type="application/rss+xml">Subscribe via RSS</a></p>
+    {{ else }}
+      <p>No game reviews yet.</p>
+    {{ end }}
+  </header>
+
+  {{ if $reviews }}
+    <ul class="game-card-grid">
+      {{ $paginator := .Paginate $reviews }}
+      {{ range $paginator.Pages }}
+        {{ $title := .Title | default "Untitled game review" }}
+        {{/* Micro.blog includes the uploaded photo in the rendered post body. */}}
+        {{ $cover := "" }}
+        {{ with index (findRESubmatch `(?i)<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']` .Content 1) 0 }}
+          {{ $cover = index . 1 | htmlUnescape }}
+        {{ end }}
+        <li class="h-entry game-card">
+          <a class="u-url post-card__link" href="{{ .Permalink }}">
+            <article class="post-card__body">
+              <div class="game-card__art" aria-hidden="true">
+                {{ if $cover }}
+                  <img src="{{ $cover }}" alt="" loading="lazy">
+                {{ else }}
+                  <span>Artwork unavailable</span>
+                {{ end }}
+              </div>
+              <div class="game-card__details">
+                <h2 class="p-name game-card__title">{{ $title }}</h2>
+                <time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+                  {{ .Date.Format "Jan 2, 2006" }}
+                </time>
+              </div>
+            </article>
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+
+    {{ partial "pagination.html" . }}
+  {{ end }}
+</section>
+{{ end }}
