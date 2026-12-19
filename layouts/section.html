@@ -1,13 +1,13 @@
 {{ define "main" }}
 <ul class="post-list">
   {{ $posts := where .Site.RegularPages "Type" "post" }}
-  {{/* Links and movie reviews have dedicated collection pages. */}}
+  {{/* Filter collections before paginating so every regular page stays full. */}}
   {{ $filtered := slice }}
   {{ range $posts }}
     {{ $cats := .Params.categories | default slice }}
     {{ $collectionPost := false }}
     {{ range $cats }}
-      {{ if in (slice "links" "movies") (lower .) }}
+      {{ if in (slice "links" "movies" "games") (lower .) }}
         {{ $collectionPost = true }}
       {{ end }}
     {{ end }}

@@ -823,15 +823,58 @@
     }
   }
 
-  /* Movie category poster cards */
+  /* Game reviews use wide covers and the same linked card as the homepage. */
+  .game-card-grid {
+    @apply grid list-none ml-0;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(18px, 3vw, 28px);
+  }
+
+  .game-card {
+    @apply m-0 min-w-0;
+  }
+
+  .game-card .post-card__body {
+    @apply overflow-hidden p-0;
+  }
+
+  .game-card__art {
+    @apply relative grid place-items-center text-text-alt text-sm font-mono;
+    aspect-ratio: 92 / 43;
+    background: rgba(7, 45, 59, 0.68);
+  }
+
+  .game-card__art img {
+    @apply absolute inset-0 block m-0 w-full h-full object-contain;
+  }
+
+  .game-card__details {
+    @apply flex flex-col flex-1;
+    padding: clamp(18px, 3vw, 24px);
+  }
+
+  .game-card__title {
+    @apply mt-0 mb-4 text-2xl text-text;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .game-card time {
+    @apply mt-auto text-text-alt text-sm font-mono;
+  }
+
+  /* Collection headings and movie category poster cards */
+  .game-library__header,
   .movie-library__header {
     margin-bottom: 40px;
   }
 
+  .game-library__header h1,
   .movie-library__header h1 {
     @apply mb-3;
   }
 
+  .game-library__header p,
   .movie-library__header p {
     @apply text-text-alt mb-0;
     max-width: 42rem;
@@ -1623,7 +1666,7 @@
     gap: 20px;
   }
 
-  .post-card__body {
+  .post-card .post-card__body {
     padding: 24px;
   }
 
@@ -1641,6 +1684,7 @@
     margin-top: 8px;
   }
 
+  .game-library__header,
   .movie-library__header {
     margin-bottom: 28px;
   }
@@ -1654,6 +1698,7 @@
     padding: 18px;
   }
 
+  .game-card__title,
   .movie-card__title {
     @apply text-xl;
   }
